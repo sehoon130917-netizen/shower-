@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#82cbf5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="샤워기록">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>🫧 샤워 타임 기록표</title>
+<style>
+:root{--bg1:#d4f0ff;--bg2:#82cbf5;--card:rgba(255,255,255,.88);--ink:#0b3a5b;--sub:#4a7391;--good:#0a8f5a;--bad:#d6334a;--accent:#1b8fd6;--line:#cfe8f7;--grid:#9fcbe6;--head:#bfe3f8;--wk:#eaf6fd;--today:#fff6c9;--cell:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#14416a;--bg2:#0b2a49;--card:rgba(12,38,64,.88);--ink:#e6f4ff;--sub:#9cc3df;--good:#4fd6a0;--bad:#ff7a8c;--accent:#58b8ff;--line:#254f73;--grid:#2f6089;--head:#1d4a73;--wk:#143a5c;--today:#5a4f12;--cell:#0e2c4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#14416a;--bg2:#0b2a49;--card:rgba(12,38,64,.88);--ink:#e6f4ff;--sub:#9cc3df;--good:#4fd6a0;--bad:#ff7a8c;--accent:#58b8ff;--line:#254f73;--grid:#2f6089;--head:#1d4a73;--wk:#143a5c;--today:#5a4f12;--cell:#0e2c4a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2)) fixed;overflow-x:hidden}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.b{position:absolute;bottom:-80px;border-radius:50%;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.95),rgba(255,255,255,.25) 55%,rgba(255,255,255,.1));border:1px solid rgba(255,255,255,.7);animation:rise linear infinite}
+@keyframes rise{0%{transform:translate(0,0)}25%{transform:translate(18px,-28vh)}50%{transform:translate(-14px,-58vh)}75%{transform:translate(16px,-88vh)}100%{transform:translate(0,-125vh)}}
+main{position:relative;z-index:1;max-width:620px;margin:0 auto;padding:18px 14px 40px}
+h1{text-align:center;font-size:26px;margin:6px 0 2px}
+.tag{text-align:center;color:var(--sub);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(10,80,130,.15)}
+.card h2{font-size:17px;margin:0 0 10px}
+.money{font-weight:800}.plus{color:var(--good)}.minus{color:var(--bad)}
+.today{display:flex;justify-content:space-between;align-items:center;font-size:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.nav b{font-size:18px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--sub);border-radius:12px;padding:6px 10px;font-size:13px;font-weight:700}
+.sheet{overflow-x:auto;border:1px solid var(--grid);border-radius:8px;background:var(--cell)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--grid);padding:0 8px;height:38px;text-align:center}
+thead th{background:var(--head);font-size:13px}
+tfoot td{background:var(--head);font-weight:800}
+td.date{background:var(--head);font-weight:700;white-space:nowrap;width:30%}
+tr.wk td:not(.date){background:var(--wk)}
+tr.td td:not(.date){background:var(--today)}
+td.in{padding:0;width:26%}
+td.in input{width:100%;height:36px;border:0;outline:0;text-align:center;font:inherit;font-weight:700;background:transparent;color:var(--ink)}
+td.in input:focus{box-shadow:inset 0 0 0 2px var(--accent);background:var(--cell)}
+.hint{font-size:12px;color:var(--sub);margin-top:8px}
+.banner{background:linear-gradient(90deg,#ffd86b,#ffb36b);color:#5a3200;border-radius:12px;padding:10px 12px;font-weight:700;margin-bottom:10px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat small{display:block;color:var(--sub);font-size:12px}.stat span{font-size:19px;font-weight:800}
+.net{grid-column:1/3}.net span{font-size:26px}
+.verdict{margin:12px 0 6px;padding:10px 12px;border-radius:12px;background:var(--line);font-weight:700;text-align:center}
+.chartwrap{overflow-x:auto}svg{width:100%;min-width:360px;height:auto;display:block}
+.gr{display:grid;grid-template-columns:27% 24% 27% 22%;text-align:center}
+.gr>div{border-bottom:1px solid var(--grid);border-right:1px solid var(--grid);min-height:46px;display:flex;align-items:center;justify-content:center;padding:0 2px;font-size:13px}
+.gr>div:last-child{border-right:0}
+.gr>div.d{background:var(--head);font-weight:700}
+.gr>div.i{padding:0}
+.gr.wk>div:not(.d){background:var(--wk)}
+.gr.td>div:not(.d){background:var(--today)}
+.gr.hd>div{background:var(--head);font-weight:700;min-height:36px}
+.gr.ft{grid-template-columns:78% 22%}
+.gr.ft>div{background:var(--head);font-weight:800;border-bottom:0}
+.gr input{width:100%;height:44px;border:0;outline:0;text-align:center;font:inherit;font-size:17px;font-weight:700;background:transparent;color:var(--ink)}
+.gr input:focus{box-shadow:inset 0 0 0 2px var(--accent);background:var(--cell)}
+@media (max-width:640px){main{padding:12px 8px 32px}h1{font-size:22px}.tag{font-size:13px}.card{padding:12px}table{table-layout:fixed;font-size:13px}th,td{padding:0 2px;height:46px}td.date{width:26%;font-size:12px}td.in{width:24%}td.in input{height:44px;font-size:17px}.res{font-size:12px}td.mon{font-size:13px;width:25%}.stat span{font-size:16px}.net span{font-size:22px}.hint{font-size:12px}}
+</style>
+</head>
+<body>
+<div id="bubbles"></div>
+<div id="err" style="display:none;position:relative;z-index:5;background:#d6334a;color:#fff;font-size:12px;padding:6px"></div>
+<script>window.onerror=function(m,s,l){var e=document.getElementById('err');e.style.display='block';e.textContent='오류: '+m+' (줄 '+l+')'}</script>
+<main>
+  <h1>🫧 샤워 타임 기록표 🚿</h1>
+  <div class="tag">40분 이내 <b class="plus">+5,000원</b> · 40분 초과 <b class="minus">−5,000원</b></div>
+
+  <section class="card">
+    <div class="today"><span id="tLabel">오늘 정산</span><span class="money" id="tMoney">-</span></div>
+  </section>
+
+  <section class="card">
+    <div class="nav"><button id="prev">◀ 이전달</button><b id="mTitle"></b><button id="next">다음달 ▶</button></div>
+    <div class="sheet" id="sheet">
+      <div class="gr hd"><div>날짜</div><div>시간(분)</div><div>결과</div><div>금액</div></div>
+      <div id="tb"></div>
+      <div class="gr ft"><div id="fLabel">합계</div><div id="fSum">0원</div></div>
+    </div>
+    <div class="hint">칸을 눌러 분 단위로 입력하세요 (예: 37 또는 42.5). Enter를 누르면 다음 날짜로 넘어가요. 지우면 기록이 사라져요.</div>
+  </section>
+
+  <section class="card">
+    <div id="banner"></div>
+    <h2>📊 월말 결산</h2>
+    <div class="grid" id="stats"></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="chartwrap" id="chart"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+  var KEY='shower_table_v2', OLD='shower_records_v1', LIMIT=40, AMT=5000;
+  var data={}, now=new Date(), view=new Date(now.getFullYear(),now.getMonth(),1);
+  var DOW=['일','월','화','수','목','금','토'];
+  function pad(n){return n<10?'0'+n:''+n}
+  function ds(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d)}
+  function won(n){return (n>0?'+':n<0?'−':'')+Math.abs(n).toLocaleString('ko-KR')+'원'}
+  function cls(n){return n>0?'plus':n<0?'minus':''}
+  function mv(v){return v<=LIMIT?AMT:-AMT}
+  function fmt(v){return (Math.round(v*10)/10)+'분'}
+  function load(){
+    try{var s=localStorage.getItem(KEY);if(s){data=JSON.parse(s)||{};return}}catch(e){}
+    try{var o=JSON.parse(localStorage.getItem(OLD)||'[]');o.forEach(function(r){data[r.date]=Math.round(((data[r.date]||0)+r.sec/60)*10)/10})}catch(e){}
+  }
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+
+  (function(){var w=document.getElementById('bubbles');for(var i=0;i<26;i++){var e=document.createElement('div'),s=14+Math.random()*60;e.className='b';e.style.width=e.style.height=s+'px';e.style.left=Math.random()*100+'%';e.style.animationDuration=(9+Math.random()*13)+'s';e.style.animationDelay=(-Math.random()*20)+'s';e.style.opacity=.45+Math.random()*.5;w.appendChild(e)}})();
+
+  var tb=document.getElementById('tb');
+  function buildTable(){
+    var y=view.getFullYear(),m=view.getMonth(),N=new Date(y,m+1,0).getDate(),todayS=ds(now.getFullYear(),now.getMonth(),now.getDate());
+    document.getElementById('mTitle').textContent=y+'년 '+(m+1)+'월';
+    var h='';
+    for(var d=1;d<=N;d++){
+      var k=ds(y,m,d),dow=new Date(y,m,d).getDay(),v=data[k];
+      h+='<div class="gr '+((dow===0||dow===6)?'wk ':'')+(k===todayS?'td':'')+'" data-k="'+k+'"><div class="d">'+(m+1)+'/'+d+' ('+DOW[dow]+')'+(k===todayS?' 👈':'')+'</div><div class="i"><input type="number" inputmode="decimal" step="any" min="0" aria-label="'+(m+1)+'월 '+d+'일 샤워 시간(분)" value="'+(v==null?'':v)+'"></div><div class="res"></div><div class="mon"></div></div>';
+    }
+    tb.innerHTML=h;
+    var rows=tb.querySelectorAll('.gr');
+    rows.forEach(function(tr,i){
+      paintRow(tr);
+      var inp=tr.querySelector('input');
+      inp.addEventListener('input',function(){
+        var k=tr.getAttribute('data-k'),v=parseFloat(inp.value);
+        if(inp.value===''||isNaN(v)||v<0)delete data[k];else data[k]=v;
+        save();paintRow(tr);summary();
+      });
+      inp.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){e.preventDefault();var n=rows[i+1];if(n)n.querySelector('input').focus()}
+      });
+      inp.addEventListener('focus',function(){inp.select()});
+    });
+    summary();
+  }
+  function paintRow(tr){
+    var v=data[tr.getAttribute('data-k')],r=tr.querySelector('.res'),m=tr.querySelector('.mon');
+    if(v==null){r.textContent='';m.textContent='';m.className='mon';return}
+    var ok=v<=LIMIT;
+    r.textContent=ok?'✅ 성공':'⚠️ '+fmt(v-LIMIT)+' 초과';
+    m.textContent=won(mv(v));m.className='mon money '+(ok?'plus':'minus');
+  }
+
+  function summary(){
+    var y=view.getFullYear(),m=view.getMonth(),N=new Date(y,m+1,0).getDate(),pts=[],ok=0,bad=0,tot=0;
+    for(var d=1;d<=N;d++){var v=data[ds(y,m,d)];if(v!=null){pts.push({d:d,v:v});tot+=v;v<=LIMIT?ok++:bad++}}
+    var rw=ok*AMT,fn=bad*AMT,net=rw-fn,n=pts.length;
+    var fs=document.getElementById('fSum');fs.textContent=won(net);fs.style.color=net>0?'var(--good)':net<0?'var(--bad)':'';
+    document.getElementById('fLabel').textContent='합계 (성과금 +'+rw.toLocaleString('ko-KR')+' / 벌금 −'+fn.toLocaleString('ko-KR')+')';
+    document.getElementById('stats').innerHTML=
+      '<div class="stat"><small>기록한 날</small><span>'+n+'일</span></div>'+
+      '<div class="stat"><small>평균 시간</small><span>'+(n?fmt(tot/n):'-')+'</span></div>'+
+      '<div class="stat"><small>성공 (40분 이내)</small><span class="plus">'+ok+'일</span></div>'+
+      '<div class="stat"><small>실패 (40분 초과)</small><span class="minus">'+bad+'일</span></div>'+
+      '<div class="stat"><small>성과금</small><span class="plus">+'+rw.toLocaleString('ko-KR')+'원</span></div>'+
+      '<div class="stat"><small>벌금</small><span class="minus">−'+fn.toLocaleString('ko-KR')+'원</span></div>'+
+      '<div class="stat net"><small>최종 정산 (성과금 − 벌금)</small><span class="money '+cls(net)+'">'+won(net)+'</span></div>';
+    var isCur=now.getFullYear()===y&&now.getMonth()===m,isPast=new Date(y,m+1,1)<=now;
+    document.getElementById('banner').innerHTML=(isCur&&now.getDate()===N)?'<div class="banner">🎊 오늘은 이번 달 마지막 날! 최종 결산이에요</div>':isPast?'<div class="banner">📋 '+(m+1)+'월 최종 결산</div>':'';
+    var slope=0,vd=document.getElementById('verdict');
+    if(n>=2){
+      var sx=0,sy=0,sxy=0,sxx=0;pts.forEach(function(p){sx+=p.d;sy+=p.v;sxy+=p.d*p.v;sxx+=p.d*p.d});
+      var den=n*sxx-sx*sx;slope=den?(n*sxy-sx*sy)/den:0;
+      var ch=Math.abs(slope*(pts[n-1].d-pts[0].d)).toFixed(1);
+      vd.innerHTML=slope>0.15?'📈 샤워 시간이 <span class="minus">증가</span> 추세예요 (한 달 새 약 +'+ch+'분)':slope<-0.15?'📉 샤워 시간이 <span class="plus">감소</span> 추세예요, 점점 빨라져요! (약 −'+ch+'분)':'➖ 샤워 시간이 거의 <b>비슷</b>해요';
+    } else vd.textContent='그래프를 보려면 기록이 이틀 이상 필요해요 🫧';
+    chart(pts,N,slope);
+    var tk=ds(now.getFullYear(),now.getMonth(),now.getDate()),tv=data[tk];
+    document.getElementById('tLabel').textContent='오늘 ('+(now.getMonth()+1)+'/'+now.getDate()+') 정산';
+    var tm=document.getElementById('tMoney');
+    tm.textContent=tv==null?'아직 기록 없음':fmt(tv)+' → '+won(mv(tv));tm.className='money '+(tv==null?'':cls(mv(tv)));
+  }
+
+  function chart(pts,N,slope){
+    var el=document.getElementById('chart');
+    if(!pts.length){el.innerHTML='';return}
+    var W=600,H=260,l=40,r=12,t=14,b=28,mx=0;pts.forEach(function(p){mx=Math.max(mx,p.v)});
+    var ym=Math.max(60,Math.ceil(mx/10)*10+10);
+    function X(d){return l+(N>1?(d-1)*(W-l-r)/(N-1):0)}
+    function Y(v){return t+(H-t-b)*(1-v/ym)}
+    var s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="일별 샤워 시간 그래프">';
+    for(var g=0;g<=ym;g+=20)s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="var(--line)"/><text x="'+(l-6)+'" y="'+(Y(g)+4)+'" font-size="11" text-anchor="end" fill="var(--sub)">'+g+'</text>';
+    [1,5,10,15,20,25,N].forEach(function(d){s+='<text x="'+X(d)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="var(--sub)">'+d+'일</text>'});
+    s+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+Y(40)+'" y2="'+Y(40)+'" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="'+(W-r)+'" y="'+(Y(40)-5)+'" font-size="11" text-anchor="end" fill="var(--bad)">40분 기준선</text>';
+    if(pts.length>=2){
+      var n=pts.length,sx=0,sy=0;pts.forEach(function(p){sx+=p.d;sy+=p.v});
+      var mxd=sx/n,myv=sy/n,y1=myv+slope*(pts[0].d-mxd),y2=myv+slope*(pts[n-1].d-mxd);
+      s+='<line x1="'+X(pts[0].d)+'" y1="'+Y(Math.max(0,y1))+'" x2="'+X(pts[n-1].d)+'" y2="'+Y(Math.max(0,y2))+'" stroke="var(--accent)" stroke-width="2" stroke-dasharray="3 5" opacity=".8"/>';
+      s+='<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="'+pts.map(function(p){return X(p.d)+','+Y(p.v)}).join(' ')+'"/>';
+    }
+    pts.forEach(function(p){s+='<circle cx="'+X(p.d)+'" cy="'+Y(p.v)+'" r="5" fill="'+(p.v<=LIMIT?'var(--good)':'var(--bad)')+'" stroke="#fff" stroke-width="1.5"><title>'+p.d+'일 '+fmt(p.v)+'</title></circle>'});
+    s+='<text x="'+l+'" y="10" font-size="10" fill="var(--sub)">분</text></svg>';
+    el.innerHTML=s;
+  }
+
+  document.getElementById('prev').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()-1,1);buildTable()};
+  document.getElementById('next').onclick=function(){view=new Date(view.getFullYear(),view.getMonth()+1,1);buildTable()};
+  load();buildTable();
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>

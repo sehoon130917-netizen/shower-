@@ -1,0 +1,17 @@
+{
+  "name": "샤워 타임 기록표",
+  "short_name": "샤워기록",
+  "description": "샤워 시간 기록, 성과금·벌금 정산, 월말 그래프",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#bfe9ff",
+  "theme_color": "#82cbf5",
+  "lang": "ko",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
